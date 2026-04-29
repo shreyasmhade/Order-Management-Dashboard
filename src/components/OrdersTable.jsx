@@ -40,99 +40,101 @@ function OrdersTable({ orders }) {
     return "green";
   };
 
+  const formatCurrency = (v) =>
+    Number(v).toLocaleString(undefined, { style: "currency", currency: "USD" });
+
   return (
     <div>
-      <input
-        type="text"
-        placeholder="Search Orders..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        className="search-input"
-      />
+      <div className="table-controls">
+        <input
+          type="text"
+          placeholder="Search Orders..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="search-input"
+        />
+      </div>
 
       {sortedOrders.length === 0 ? (
-        <h3>No Orders Found</h3>
+        <div className="empty-state">No Orders Found</div>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th onClick={() => handleSort("orderId")}>Order ID</th>
-              <th onClick={() => handleSort("userId")}>User ID</th>
-              <th onClick={() => handleSort("totalItems")}>Total Items</th>
-              <th onClick={() => handleSort("cartValue")}>Cart Value</th>
-              <th onClick={() => handleSort("priority")}>Priority</th>
-              <th onClick={() => handleSort("reviewScore")}>Review Score</th>
-              <th>Details</th>
-            </tr>
-          </thead>
+        <div className="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th className="sortable" onClick={() => handleSort("orderId")}>Order ID</th>
+                <th className="sortable" onClick={() => handleSort("userId")}>User ID</th>
+                <th className="sortable" onClick={() => handleSort("totalItems")}>Total Items</th>
+                <th className="sortable" onClick={() => handleSort("cartValue")}>Cart Value</th>
+                <th className="sortable" onClick={() => handleSort("priority")}>Priority</th>
+                <th className="sortable" onClick={() => handleSort("reviewScore")}>Review Score</th>
+                <th>Details</th>
+              </tr>
+            </thead>
 
-          <tbody>
-            {sortedOrders.map((order) => (
-              <Fragment key={order.orderId}>
-                <tr>
-                  <td>{order.orderId}</td>
-                  <td>{order.userId}</td>
-                  <td>{order.totalItems}</td>
-                  <td>${order.cartValue}</td>
-                  <td>
-                    <span
-                      style={{
-                        backgroundColor: getPriorityColor(order.priority),
-                        color: "white",
-                        padding: "5px 10px",
-                        borderRadius: "5px",
-                      }}
-                    >
-                      {order.priority}
-                    </span>
-                  </td>
-                  <td>{order.reviewScore} / 5</td>
-                  <td>
-                    <button
-                      onClick={() =>
-                        setExpandedOrder(
-                          expandedOrder === order.orderId ? null : order.orderId
-                        )
-                      }
-                    >
-                      {expandedOrder === order.orderId ? "Hide" : "Show"}
-                    </button>
-                  </td>
-                </tr>
-
-                {expandedOrder === order.orderId && (
+            <tbody>
+              {sortedOrders.map((order) => (
+                <Fragment key={order.orderId}>
                   <tr>
-                    <td colSpan="7">
-                      <div className="details-box">
-                        <h3>Cart Items</h3>
-
-                        <table className="inner-table">
-                          <thead>
-                            <tr>
-                              <th>Product ID</th>
-                              <th>Quantity</th>
-                              <th>Item Cost</th>
-                            </tr>
-                          </thead>
-
-                          <tbody>
-                            {order.items.map((item, index) => (
-                              <tr key={index}>
-                                <td>{item.productId}</td>
-                                <td>{item.quantity}</td>
-                                <td>${item.itemCost}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
+                    <td>{order.orderId}</td>
+                    <td>{order.userId}</td>
+                    <td>{order.totalItems}</td>
+                    <td>{formatCurrency(order.cartValue)}</td>
+                    <td>
+                      <span
+                        className="priority-badge"
+                        style={{ backgroundColor: getPriorityColor(order.priority) }}
+                      >
+                        {order.priority}
+                      </span>
+                    </td>
+                    <td>{order.reviewScore} / 5</td>
+                    <td>
+                      <button
+                        className="details-btn"
+                        onClick={() =>
+                          setExpandedOrder(expandedOrder === order.orderId ? null : order.orderId)
+                        }
+                      >
+                        {expandedOrder === order.orderId ? "Hide" : "Show"}
+                      </button>
                     </td>
                   </tr>
-                )}
-              </Fragment>
-            ))}
-          </tbody>
-        </table>
+
+                  {expandedOrder === order.orderId && (
+                    <tr className="expanded-row">
+                      <td colSpan="7">
+                        <div className="cart-details">
+                          <h4>Cart Items</h4>
+
+                          <table className="items-table">
+                            <thead>
+                              <tr>
+                                <th>Product ID</th>
+                                <th>Quantity</th>
+                                <th>Item Cost</th>
+                              </tr>
+                            </thead>
+
+                            <tbody>
+                              {order.items.map((item, index) => (
+                                <tr key={index}>
+                                  <td>{item.productId}</td>
+                                  <td>{item.quantity}</td>
+                                  <td>{formatCurrency(item.itemCost)}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

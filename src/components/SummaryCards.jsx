@@ -1,22 +1,27 @@
-function SummaryCards({ summary }) {
+function SummaryCards({ summary = {} }) {
+  const totalOrders = summary.totalOrders ?? 0;
+  const avg = summary.averageOrderValue ?? 0;
+  const high = summary.highPriorityOrders ?? 0;
+
+  const formatCurrency = (v) =>
+    v.toLocaleString(undefined, { style: "currency", currency: "USD", minimumFractionDigits: 2 });
+
   return (
-    <div className="summary-container">
-
+    <div className="summary-cards">
       <div className="card">
-        <h3>Total Orders</h3>
-        <p>{summary.totalOrders}</p>
+        <div className="card-label">Total Orders</div>
+        <div className="card-value">{totalOrders}</div>
       </div>
 
       <div className="card">
-        <h3>Average Order Value</h3>
-        <p>${summary.averageOrderValue}</p>
+        <div className="card-label">Average Order Value</div>
+        <div className="card-value">{formatCurrency(avg)}</div>
       </div>
 
       <div className="card">
-        <h3>High Priority Orders</h3>
-        <p>{summary.highPriorityOrders}</p>
+        <div className="card-label">High Priority Orders</div>
+        <div className="card-value">{high}</div>
       </div>
-
     </div>
   );
 }
